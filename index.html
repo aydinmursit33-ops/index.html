@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Muz Serası" />
+  <title>Muz Serası Takip</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #16a34a;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    header span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: #e2e8f0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 8px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+      margin-top: 12px;
+    }
+
+    .btn-primary:active {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 13px;
+      width: auto;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 10px;
+      font-size: 12px;
+      width: auto;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .alert {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    .record-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .record-item:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+
+    .badge.ilac {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+
+    .badge.fisil {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 12px 14px;
+      gap: 10px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: var(--card);
+      color: var(--muted);
+      padding: 10px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Muz Serası Takip</h1>
+      <span>Hava • Gübreleme • İlaçlama • Fişil</span>
+    </div>
+    <button class="btn-secondary" onclick="havaGetir()">Hava Yenile</button>
+  </header>
+
+  <main class="container">
+    <!-- SEKME 1: HAVA & KAYIT EKLE -->
+    <section id="tab-kayit">
+      <div class="card">
+        <h2>Günlük Hava Durumu</h2>
+        <div class="grid-2">
+          <div>
+            <label for="latInput">Enlem</label>
+            <input id="latInput" type="text" value="36.9165" />
+          </div>
+          <div>
+            <label for="lonInput">Boylam</label>
+            <input id="lonInput" type="text" value="31.1045" />
+          </div>
+        </div>
+        <div id="havaDurumuAlani" class="muted" style="margin-top:10px;">Hava durumu yükleniyor...</div>
+        <div id="seraUyariAlani"></div>
+      </div>
+
+      <div class="card">
+        <h2>Yeni Kayıt Ekle</h2>
+        <form id="kayitForm" onsubmit="kayitEkle(event)">
+          <div class="grid-2">
+            <div>
+              <label for="tarihInput">Tarih</label>
+              <input id="tarihInput" type="date" required />
+            </div>
+            <div>
+              <label for="turInput">Kayıt Türü</label>
+              <select id="turInput" onchange="turDegisti()">
+                <option value="Gübreleme">Gübreleme</option>
+                <option value="İlaçlama">İlaçlama</option>
+                <option value="Fişil Alımı">Fişil Alımı</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="baslikInput">Ürün / Girdi Adı</label>
+          <input id="baslikInput" type="text" placeholder="Örn: 10-0-40, Natural Bioplasma, Doku Kültürü Fişil" required />
+
+          <div class="grid-3">
+            <div>
+              <label for="miktarInput">Miktar</label>
+              <input id="miktarInput" type="number" step="0.01" min="0.01" placeholder="0" required />
+            </div>
+            <div>
+              <label for="birimInput">Birim</label>
+              <select id="birimInput">
+                <option value="kg">kg</option>
+                <option value="L">L</option>
+                <option value="adet">adet</option>
+                <option value="torba">torba</option>
+                <option value="kasa">kasa</option>
+              </select>
+            </div>
+            <div>
+              <label for="tutarInput">Tutar (TL)</label>
+              <input id="tutarInput" type="number" step="0.01" min="0" placeholder="0" />
+            </div>
+          </div>
+
+          <label for="notInput">Not</label>
+          <textarea id="notInput" placeholder="Örn: 13 dekar sera, sisleme öncesi veya blok bilgisi"></textarea>
+
+          <button type="submit" class="btn-primary">Kaydı Ekle</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Son Kayıtlar</h2>
+        <div id="sonKayitlarListesi"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: AYLIK & YILLIK RAPOR -->
+    <section id="tab-rapor" class="hidden">
+      <div class="card">
+        <h2>Aylık / Yıllık Dönem</h2>
+        <div class="grid-3">
+          <div>
+            <label for="raporModu">Görünüm</label>
+            <select id="raporModu" onchange="raporGuncelle()">
+              <option value="aylik">Aylık</option>
+              <option value="yillik">Yıllık</option>
+            </select>
+          </div>
+          <div>
+            <label for="raporYil">Yıl</label>
+            <input id="raporYil" type="number" min="2020" max="2035" onchange="raporGuncelle()" />
+          </div>
+          <div id="aySeciciKutusu">
+            <label for="raporAy">Ay</label>
+            <select id="raporAy" onchange="raporGuncelle()">
+              <option value="1">Ocak</option>
+              <option value="2">Şubat</option>
+              <option value="3">Mart</option>
+              <option value="4">Nisan</option>
+              <option value="5">Mayıs</option>
+              <option value="6">Haziran</option>
+              <option value="7">Temmuz</option>
+              <option value="8">Ağustos</option>
+              <option value="9">Eylül</option>
+              <option value="10">Ekim</option>
+              <option value="11">Kasım</option>
+              <option value="12">Aralık</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="stat-box">
+            <div class="stat-label">Toplam Tutar</div>
+            <div class="stat-value" id="ozetToplamTutar">0.00 TL</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Toplam Fişil Adedi</div>
+            <div class="stat-value" id="ozetFisilAdet">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Gübreleme Tutarı</div>
+            <div class="stat-value" id="ozetGubreTutar">0.00 TL</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">İlaçlama & Fişil Tutarı</div>
+            <div class="stat-value" id="ozetDigerTutar">0.00 TL</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Dönem Kayıtları</h2>
+        <div id="raporKayitListesi"></div>
+      </div>
+
+      <div class="card">
+        <h2>Yedekleme (JSON)</h2>
+        <p class="muted">Telefon tarayıcısı verilerini yedeklemek veya başka cihaza aktarmak için kullanabilirsiniz.</p>
+        <div class="row-flex">
+          <button class="btn-secondary" onclick="yedekIndir()">Yedek İndir</button>
+          <button class="btn-secondary" onclick="document.getElementById('yedekDosya').click()">Yedek Yükle</button>
+          <input id="yedekDosya" type="file" accept=".json" class="hidden" onchange="yedekYukle(event)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button id="nav-kayit" class="nav-btn active" onclick="sekmeDegistir('kayit')">Hava & Ekle</button>
+    <button id="nav-rapor" class="nav-btn" onclick="sekmeDegistir('rapor')">Aylık / Yıllık</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "muz_serasi_kayitlar_v1";
+    const KOORD_KEY = "muz_serasi_koord_v1";
+
+    let kayitlar = [];
+
+    function baslat() {
+      const bugun = new Date();
+      document.getElementById("tarihInput").value = bugun.toISOString().split("T")[0];
+      document.getElementById("raporYil").value = bugun.getFullYear();
+      document.getElementById("raporAy").value = bugun.getMonth() + 1;
+
+      const kayitliKoord = JSON.parse(localStorage.getItem(KOORD_KEY) || "null");
+      if (kayitliKoord) {
+        document.getElementById("latInput").value = kayitliKoord.lat;
+        document.getElementById("lonInput").value = kayitliKoord.lon;
+      }
+
+      try {
+        kayitlar = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        kayitlar = [];
+      }
+
+      listeleriGuncelle();
+      raporGuncelle();
+      havaGetir();
+    }
+
+    function kaydetLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(kayitlar));
+    }
+
+    function sekmeDegistir(sekme) {
+      document.getElementById("tab-kayit").classList.toggle("hidden", sekme !== "kayit");
+      document.getElementById("tab-rapor").classList.toggle("hidden", sekme !== "rapor");
+      document.getElementById("nav-kayit").classList.toggle("active", sekme === "kayit");
+      document.getElementById("nav-rapor").classList.toggle("active", sekme === "rapor");
+      if (sekme === "rapor") raporGuncelle();
+    }
+
+    function turDegisti() {
+      const tur = document.getElementById("turInput").value;
+      const birim = document.getElementById("birimInput");
+      birim.value = tur === "Fişil Alımı" ? "adet" : "kg";
+    }
+
+    function kayitEkle(e) {
+      e.preventDefault();
+      const tarih = document.getElementById("tarihInput").value;
+      const tur = document.getElementById("turInput").value;
+      const baslik = document.getElementById("baslikInput").value.trim();
+      const miktar = parseFloat(document.getElementById("miktarInput").value);
+      const birim = document.getElementById("birimInput").value;
+      const tutar = parseFloat(document.getElementById("tutarInput").value || "0");
+      const not = document.getElementById("notInput").value.trim();
+
+      if (!baslik || isNaN(miktar) || miktar <= 0) return;
+
+      kayitlar.unshift({
+        id: Date.now().toString(),
+        tarih,
+        tur,
+        baslik,
+        miktar,
+        birim,
+        tutar: isNaN(tutar) ? 0 : tutar,
+        not
+      });
+
+      kaydetLocal();
+      document.getElementById("baslikInput").value = "";
+      document.getElementById("miktarInput").value = "";
+      document.getElementById("tutarInput").value = "";
+      document.getElementById("notInput").value = "";
+
+      listeleriGuncelle();
+      raporGuncelle();
+    }
+
+    function kayitSil(id) {
+      kayitlar = kayitlar.filter(item => item.id !== id);
+      kaydetLocal();
+      listeleriGuncelle();
+      raporGuncelle();
+    }
+
+    function rozetSinifi(tur) {
+      if (tur === "İlaçlama") return "badge ilac";
+      if (tur === "Fişil Alımı") return "badge fisil";
+      return "badge";
+    }
+
+    function listeleriGuncelle() {
+      const hedef = document.getElementById("sonKayitlarListesi");
+      const ilkOn = kayitlar.slice(0, 10);
+
+      if (!ilkOn.length) {
+        hedef.innerHTML = '<p class="muted">Henüz kayıt eklenmedi.</p>';
+        return;
+      }
+
+      hedef.innerHTML = ilkOn.map(k => `
+        <div class="record-item">
+          <div class="row-flex">
+            <strong>${escapeHtml(k.baslik)}</strong>
+            <span class="${rozetSinifi(k.tur)}">${escapeHtml(k.tur)}</span>
+          </div>
+          <div class="muted" style="margin-top:4px;">
+            ${escapeHtml(k.tarih)} • ${k.miktar} ${escapeHtml(k.birim)} • ${k.tutar.toFixed(2)} TL
+          </div>
+          ${k.not ? `<div class="muted" style="margin-top:3px;">${escapeHtml(k.not)}</div>` : ""}
+          <div style="margin-top:6px;">
+            <button class="btn-danger" onclick="kayitSil('${k.id}')">Sil</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function raporGuncelle() {
+      const mod = document.getElementById("raporModu").value;
+      const yil = parseInt(document.getElementById("raporYil").value, 10);
+      const ay = parseInt(document.getElementById("raporAy").value, 10);
+
+      document.getElementById("aySeciciKutusu").classList.toggle("hidden", mod === "yillik");
+
+      const filtreli = kayitlar.filter(k => {
+        const [kYil, kAy] = k.tarih.split("-").map(Number);
+        if (mod === "yillik") return kYil === yil;
+        return kYil === yil && kAy === ay;
+      });
+
+      const toplamTutar = filtreli.reduce((acc, k) => acc + (k.tutar || 0), 0);
+      const gubreTutar = filtreli
+        .filter(k => k.tur === "Gübreleme")
+        .reduce((acc, k) => acc + (k.tutar || 0), 0);
+      const ilacTutar = filtreli
+        .filter(k => k.tur === "İlaçlama")
+        .reduce((acc, k) => acc + (k.tutar || 0), 0);
+      const fisilTutar = filtreli
+        .filter(k => k.tur === "Fişil Alımı")
+        .reduce((acc, k) => acc + (k.tutar || 0), 0);
+      const fisilAdet = filtreli
+        .filter(k => k.tur === "Fişil Alımı")
+        .reduce((acc, k) => acc + (k.miktar || 0), 0);
+
+      document.getElementById("ozetToplamTutar").textContent = `${toplamTutar.toFixed(2)} TL`;
+      document.getElementById("ozetFisilAdet").textContent = `${fisilAdet}`;
+      document.getElementById("ozetGubreTutar").textContent = `${gubreTutar.toFixed(2)} TL`;
+      document.getElementById("ozetDigerTutar").textContent = `${(ilacTutar + fisilTutar).toFixed(2)} TL`;
+
+      const listeAlani = document.getElementById("raporKayitListesi");
+      if (!filtreli.length) {
+        listeAlani.innerHTML = '<p class="muted">Seçili dönem için kayıt bulunamadı.</p>';
+        return;
+      }
+
+      listeAlani.innerHTML = filtreli.map(k => `
+        <div class="record-item">
+          <div class="row-flex">
+            <strong>${escapeHtml(k.baslik)} (${escapeHtml(k.tur)})</strong>
+            <span>${k.tutar.toFixed(2)} TL</span>
+          </div>
+          <div class="muted" style="margin-top:4px;">
+            ${escapeHtml(k.tarih)} • ${k.miktar} ${escapeHtml(k.birim)}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function havaGetir() {
+      const lat = document.getElementById("latInput").value.trim().replace(",", ".");
+      const lon = document.getElementById("lonInput").value.trim().replace(",", ".");
+      const alan = document.getElementById("havaDurumuAlani");
+      const uyari = document.getElementById("seraUyariAlani");
+
+      localStorage.setItem(KOORD_KEY, JSON.stringify({ lat, lon }));
+      alan.textContent = "Hava durumu güncelleniyor...";
+      uyari.innerHTML = "";
+
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FIstanbul&forecast_days=1`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const sicaklik = data.current.temperature_2m;
+        const nem = data.current.relative_humidity_2m;
+        const ruzgar = data.current.wind_speed_10m;
+        const minS = data.daily.temperature_2m_min[0];
+        const maxS = data.daily.temperature_2m_max[0];
+
+        alan.innerHTML = `
+          <div class="grid-2">
+            <div class="stat-box">
+              <div class="stat-label">Anlık Sıcaklık</div>
+              <div class="stat-value">${sicaklik.toFixed(1)} °C</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Min / Maks</div>
+              <div class="stat-value">${minS.toFixed(1)}° / ${maxS.toFixed(1)}°</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Nem</div>
+              <div class="stat-value">%${Math.round(nem)}</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Rüzgar</div>
+              <div class="stat-value">${ruzgar.toFixed(1)} km/s</div>
+            </div>
+          </div>
+        `;
+
+        if (minS <= 8 || sicaklik <= 10) {
+          uyari.innerHTML = '<div class="alert">Düşük sıcaklık uyarısı: Muz serasında don/soğuk riski ve sisleme/ısıtma kontrolü önerilir.</div>';
+        }
+      } catch {
+        alan.textContent = "Hava verisi alınamadı. İnternet bağlantısını veya koordinatları kontrol edin.";
+      }
+    }
+
+    function yedekIndir() {
+      const blob = new Blob([JSON.stringify(kayitlar, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "muz-serasi-yedek.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function yedekYukle(event) {
+      const dosya = event.target.files[0];
+      if (!dosya) return;
+      const okuyucu = new FileReader();
+      okuyucu.onload = () => {
+        try {
+          const gelen = JSON.parse(okuyucu.result);
+          if (Array.isArray(gelen)) {
+            kayitlar = gelen;
+            kaydetLocal();
+            listeleriGuncelle();
+            raporGuncelle();
+          }
+        } catch {
+          alert("Geçersiz JSON dosyası.");
+        }
+      };
+      okuyucu.readAsText(dosya);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    baslat();
+  </script>
+</body>
+</html>
